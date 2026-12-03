@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
 import { ListEnrollmentsDto } from './dto/list-enrollments.dto.js';
@@ -16,7 +17,16 @@ import type { AuthenticatedUser } from '../auth/auth.types.js';
 export class EnrollmentService {
   constructor(private readonly enrollmentRepository: EnrollmentRepository) {}
 
-  findAll(filters: ListEnrollmentsDto) {
+  findAll(filters: ListEnrollmentsDto, actor: AuthenticatedUser) {
+    if (actor.profile.role === 'STUDENT') {
+      if (filters.userId !== undefined && filters.userId !== actor.id) {
+        throw new ForbiddenException('Você só pode consultar suas próprias matrículas.');
+      }
+      return this.enrollmentRepository.findAll(filters, { userId: actor.id });
+    }
+    if (actor.profile.role === 'INSTRUCTOR') {
+      return this.enrollmentRepository.findAll(filters, { instructorId: actor.id });
+    }
     return this.enrollmentRepository.findAll(filters);
   }
 
@@ -45,7 +55,7 @@ export class EnrollmentService {
     }
     //RN 1 -> Usuário ativo FEITO
     if (user.status !== 'ACTIVE') {
-      throw new BadRequestException(
+      throw new ForbiddenException(
         'Não é possível matricular um usuário inativo',
       );
     }
@@ -57,7 +67,7 @@ export class EnrollmentService {
     this.ensureCanManage(course.instructorId, actor);
 
     if (!course.isPublished) {
-      throw new BadRequestException(
+      throw new UnprocessableEntityException(
         'Não é possível matricular em um curso não publicado',
       );
     }

@@ -21,12 +21,25 @@ const enrollmentColumns = [
 export class EnrollmentRepository {
   constructor(@Inject('KNEX') private readonly db: Knex) {}
 
-  findAll(filters: ListEnrollmentsDto) {
+  findAll(
+    filters: ListEnrollmentsDto,
+    visibility: { userId?: number; instructorId?: number } = {},
+  ) {
     const query = this.db('enrollments');
 
     if (filters.userId !== undefined) query.where('user_id', filters.userId);
     if (filters.courseId !== undefined) query.where('course_id', filters.courseId);
     if (filters.status) query.where('status', filters.status);
+    if (visibility.userId !== undefined) query.where('user_id', visibility.userId);
+    if (visibility.instructorId !== undefined) {
+      query.whereIn(
+        'course_id',
+        this.db('courses')
+          .select('id')
+          .where('instructor_id', visibility.instructorId)
+          .whereNull('deleted_at'),
+      );
+    }
 
     return query
       .select(enrollmentColumns)

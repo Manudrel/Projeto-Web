@@ -44,8 +44,11 @@ export class EnrollmentController {
   @ApiOperation({ summary: 'Listar matrículas' })
   @ApiOkResponse({ description: 'Lista de matrículas' })
   @ApiBadRequestResponse({ description: 'Filtros inválidos' })
-  findAll(@Query() filters: ListEnrollmentsDto) {
-    return this.enrollmentService.findAll(filters);
+  findAll(
+    @Query() filters: ListEnrollmentsDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.enrollmentService.findAll(filters, actor);
   }
 
   @Get(':id')

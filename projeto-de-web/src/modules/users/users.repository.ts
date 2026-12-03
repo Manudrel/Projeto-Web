@@ -9,7 +9,10 @@ import type { User, UserRole, UserStatus } from './user.entity.js';
 export class UsersRepository {
   constructor(@Inject('KNEX') private readonly db: Knex) {}
 
-  async findAll(filters: ListUsersDto): Promise<User[]> {
+  async findAll(filters: ListUsersDto): Promise<{
+    data: User[];
+    meta: { page: number; limit: number; total: number; totalPages: number };
+  }> {
     const query = this.usersQuery(this.db);
     if (filters.status) query.where('u.status', filters.status);
     if (filters.profileId) query.where('u.profile_id', filters.profileId);
@@ -30,6 +33,12 @@ export class UsersRepository {
         break;
     }
 
+    const countRows = await query
+      .clone()
+      .clearSelect()
+      .clearOrder()
+      .count({ total: 'u.id' });
+    const total = Number(countRows[0]?.total ?? 0);
     const rows = await query
       .select(
         'u.id',
@@ -46,7 +55,7 @@ export class UsersRepository {
       .limit(filters.limit)
       .offset((filters.page - 1) * filters.limit);
 
-    return rows.map((row) => ({
+    const data = rows.map((row) => ({
       id: row.id,
       name: row.name,
       email: row.email,
@@ -59,6 +68,15 @@ export class UsersRepository {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     }));
+    return {
+      data,
+      meta: {
+        page: filters.page,
+        limit: filters.limit,
+        total,
+        totalPages: Math.ceil(total / filters.limit),
+      },
+    };
   }
 
   async findById(id: number): Promise<User | null> {
