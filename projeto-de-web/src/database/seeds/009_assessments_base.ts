@@ -68,6 +68,8 @@ export async function seed(knex: Knex): Promise<void> {
       }
     }
 
+    if (item.type === 'MODULE' && moduleId === null) continue;
+
     const existing = await knex('assessments')
       .where('course_id', course.id)
       .where('title', item.title)
