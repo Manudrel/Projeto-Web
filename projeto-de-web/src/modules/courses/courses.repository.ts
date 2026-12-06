@@ -135,13 +135,6 @@ export class CoursesRepository {
 
   async delete(id: number) {
     await this.db.transaction(async (trx) => {
-      const moduleIds = trx('modules').where('course_id', id).select('id');
-
-      await trx('lessons')
-        .whereIn('module_id', moduleIds)
-        .whereNull('deleted_at')
-        .update({ deleted_at: trx.fn.now() });
-
       await trx('modules')
         .where('course_id', id)
         .whereNull('deleted_at')

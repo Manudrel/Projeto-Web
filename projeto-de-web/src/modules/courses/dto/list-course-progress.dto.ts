@@ -19,11 +19,11 @@ export class ListCourseProgressDto {
 
   @ApiPropertyOptional({
     description: 'Filtra pelo status da matrícula',
-    enum: ['ACTIVE', 'CANCELED', 'COMPLETED'],
+    enum: ['ACTIVE', 'CANCELLED', 'COMPLETED'],
   })
   @IsOptional()
-  @IsIn(['ACTIVE', 'CANCELED', 'COMPLETED'], {
-    message: 'O status deve ser ACTIVE, CANCELED ou COMPLETED',
+  @IsIn(['ACTIVE', 'CANCELLED', 'COMPLETED'], {
+    message: 'O status deve ser ACTIVE, CANCELLED ou COMPLETED',
   })
   status?: string;
 
