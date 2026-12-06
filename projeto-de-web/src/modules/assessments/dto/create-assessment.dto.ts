@@ -20,13 +20,15 @@ export class CreateAssessmentDto {
   courseId: number;
 
   @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
     description: 'ID do módulo (obrigatório se o tipo for MODULE)',
     example: 1,
   })
   @IsOptional()
   @IsInt({ message: 'O moduleId deve ser um número inteiro' })
   @Min(1, { message: 'O moduleId deve ser maior que zero' })
-  moduleId?: number;
+  moduleId?: number | null;
 
   @ApiProperty({
     description: 'Título da avaliação',
@@ -61,7 +63,9 @@ export class CreateAssessmentDto {
     default: 3,
   })
   @IsOptional()
-  @IsInt({ message: 'O número máximo de tentativas deve ser um número inteiro' })
+  @IsInt({
+    message: 'O número máximo de tentativas deve ser um número inteiro',
+  })
   @Min(1, { message: 'O número de tentativas deve ser maior que zero' })
   maxAttempts?: number;
 }
