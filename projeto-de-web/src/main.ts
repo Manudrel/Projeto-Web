@@ -5,11 +5,19 @@ import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.enableCors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] });
-  app.useGlobalPipes(new ValidationPipe({ 
-    transform: true, 
-    whitelist: true, 
-    forbidNonWhitelisted: true 
+
+  app.enableCors({
+    origin: [
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+    ],
+  });
+
+  app.useGlobalPipes(new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true
   }));
 
   const config = new DocumentBuilder()
@@ -20,6 +28,7 @@ async function bootstrap() {
       'bearer',
     )
     .build();
+
   SwaggerModule.setup(
     'docs',
     app,
@@ -27,6 +36,7 @@ async function bootstrap() {
     { swaggerOptions: { persistAuthorization: true } },
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
+
 await bootstrap();
