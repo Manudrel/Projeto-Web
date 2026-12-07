@@ -185,7 +185,7 @@ export class AssessmentsService {
   ) {
     return this.assessmentsRepository.transaction(async (repo) => {
       const assessment = await this.findById(assessmentId, repo, true);
-      const enrollment = await this.findActiveEnrollment(
+      const enrollment = await this.findEnrollmentForAttempt(
         repo,
         assessment,
         data.enrollmentId,
@@ -227,7 +227,7 @@ export class AssessmentsService {
     return this.assessmentsRepository.transaction(async (repo) => {
       const assessment = await this.findById(id, repo, true);
       const attempt = await this.findAttempt(repo, id, attemptId);
-      await this.findActiveEnrollment(
+      await this.findEnrollmentForAttempt(
         repo,
         assessment,
         attempt.enrollmentId,
@@ -435,7 +435,7 @@ export class AssessmentsService {
     return attempt;
   }
 
-  private async findActiveEnrollment(
+  private async findEnrollmentForAttempt(
     repo: AssessmentsRepository,
     assessment: Assessment,
     id: number,
@@ -451,12 +451,15 @@ export class AssessmentsService {
         'Apenas o titular da matrícula ou um administrador pode registrar respostas e tentativas',
       );
     }
-    if (
-      enrollment.courseId !== assessment.courseId ||
-      enrollment.status !== 'ACTIVE'
-    ) {
+    const isFinalAssessment = assessment.type === AssessmentType.FINAL;
+    const canTakeAssessment =
+      enrollment.status === 'ACTIVE' ||
+      (enrollment.status === 'COMPLETED' && isFinalAssessment);
+    if (enrollment.courseId !== assessment.courseId || !canTakeAssessment) {
       throw new UnprocessableEntityException(
-        'É necessária uma matrícula ativa no curso da avaliação',
+        isFinalAssessment
+          ? 'É necessária uma matrícula ativa ou concluída no curso da avaliação'
+          : 'É necessária uma matrícula ativa no curso da avaliação',
       );
     }
     return enrollment;

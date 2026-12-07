@@ -114,7 +114,9 @@ export class AssessmentsController {
   @Post(':id/attempts')
   @RequirePermissions('assessments:attempt')
   @ApiOperation({
-    summary: 'Iniciar tentativa de avaliação com a matrícula ativa do aluno',
+    summary: 'Iniciar tentativa de avaliação',
+    description:
+      'Matrículas ativas permitem tentativas. Matrículas concluídas permitem tentativas na avaliação final.',
   })
   @ApiCreatedResponse({
     description: 'Tentativa iniciada com nota e aprovação pendentes',
